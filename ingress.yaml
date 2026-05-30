@@ -1,0 +1,25 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: nas-echo-app-ingress
+  namespace: nas-eks-activity
+  annotations:
+      cert-manager.io/cluster-issuer: "letsencrypt-prod"
+      external-dns.alpha.kubernetes.io/hostname: "nas-echoapp.sctp-sandbox.com" # Route53 Record
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - "nas-echoapp.sctp-sandbox.com" # Route53 Record
+      secretName: nas-tls
+  rules:
+  - host: "nas-echoapp.sctp-sandbox.com" # Route53 Record
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: nas-echo-service
+            port:
+              number: 80
